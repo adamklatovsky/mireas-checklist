@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Checklist | Mireas</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Sora:wght@600;700;800&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    min-height: 100vh;
+    background: #F8F9FB;
+    font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+    color: #1e293b;
+    -webkit-font-smoothing: antialiased;
+  }
+  @keyframes checkPop {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.35); }
+    100% { transform: scale(1); }
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .header {
+    padding: 36px 24px 28px;
+    text-align: center;
+    border-bottom: 1px solid #e2e8f0;
+    margin-bottom: 28px;
+    background: #fff;
+  }
+  .header-brand {
+    font-family: 'Sora', sans-serif;
+    font-size: 11px; font-weight: 700; letter-spacing: 4px;
+    color: #2563EB; text-transform: uppercase; margin-bottom: 10px;
+  }
+  .header h1 {
+    font-family: 'Sora', sans-serif;
+    font-size: 24px; font-weight: 800; margin: 0 0 8px;
+    color: #0f172a; line-height: 1.25;
+  }
+  .header p { font-size: 13px; color: #64748b; line-height: 1.5; }
+  .container { max-width: 540px; margin: 0 auto; padding: 0 16px; }
+  .progress-wrap { max-width: 540px; margin: 0 auto 32px; padding: 0 24px; }
+  .progress-top { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 10px; }
+  .progress-label { font-size: 13px; color: #64748b; font-weight: 500; }
+  .progress-pct {
+    font-family: 'Sora', sans-serif; font-size: 24px; font-weight: 800;
+    color: #2563EB; transition: color 0.3s;
+  }
+  .progress-pct.done { color: #059669; }
+  .progress-bar { height: 6px; border-radius: 3px; background: #e2e8f0; overflow: hidden; }
+  .progress-fill {
+    height: 100%; border-radius: 3px;
+    background: linear-gradient(90deg, #2563EB, #818CF8);
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+  }
+  .progress-fill.done { background: linear-gradient(90deg, #059669, #34d399); }
+  .celebrate {
+    text-align: center; margin-top: 14px; font-size: 15px;
+    color: #059669; font-weight: 700; font-family: 'Sora', sans-serif;
+    animation: fadeIn 0.4s ease;
+  }
+  .week { margin-bottom: 24px; }
+  .week-header { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; padding: 0 6px; }
+  .week-emoji { font-size: 22px; line-height: 1; }
+  .week-title { font-family: 'Sora', sans-serif; font-size: 14px; font-weight: 700; }
+  .week-subtitle { font-size: 12px; color: #94a3b8; }
+  .week-count { font-size: 11px; color: #94a3b8; margin-top: 1px; }
+  .week-card {
+    background: #fff; border-radius: 14px; border: 1px solid #e2e8f0;
+    overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+  }
+  .divider { height: 1px; background: #f1f5f9; margin: 0 16px; }
+  .item {
+    display: flex; align-items: flex-start; gap: 12px; padding: 13px 16px;
+    cursor: pointer; user-select: none; transition: background 0.12s ease;
+  }
+  .item:hover { background: rgba(0,0,0,0.015); }
+  .item:active { background: rgba(0,0,0,0.03); }
+  .checkbox {
+    width: 22px; height: 22px; min-width: 22px; border-radius: 6px; margin-top: 1px;
+    border: 2px solid #cbd5e1; background: transparent;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.2s ease;
+  }
+  .checkbox.checked { background: var(--week-color); border-color: var(--week-color); }
+  .checkbox.pop { animation: checkPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+  .checkbox svg { display: none; }
+  .checkbox.checked svg { display: block; }
+  .item-text {
+    font-size: 13.5px; line-height: 1.5; font-weight: 500;
+    color: #1e293b; transition: color 0.2s;
+  }
+  .item-text.done { color: #94a3b8; text-decoration: line-through; text-decoration-color: #cbd5e1; }
+  .tip-btn {
+    background: none; border: none; cursor: pointer; font-family: inherit;
+    margin-top: 4px; font-size: 11px; font-weight: 600; opacity: 0.7;
+    line-height: 1; padding: 0; color: var(--week-color);
+  }
+  .tip-btn:hover { opacity: 1; }
+  .hint {
+    margin-top: 8px; padding: 8px 12px; border-radius: 8px;
+    font-size: 12px; line-height: 1.55; color: #64748b;
+    animation: fadeIn 0.2s ease;
+  }
+  .reset-wrap { text-align: center; margin-top: 28px; padding: 0 24px 48px; }
+  .reset-btn {
+    background: none; cursor: pointer; font-family: inherit;
+    border: 1px solid #e2e8f0; color: #94a3b8; font-size: 12px;
+    padding: 8px 24px; border-radius: 8px; font-weight: 500;
+    transition: all 0.15s ease;
+  }
+  .reset-btn:hover { border-color: #94a3b8; color: #334155; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.3.1/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.3.1/umd/react-dom.production.min.js"></script>
+<script>
+const e = React.createElement;
+const { useState, useCallback } = React;
+
+const WEEKS = [
+  {
+    id:"week1", title:"Týden 1", subtitle:"Základy & nastavení", emoji:"\u2699\uFE0F", color:"#2563EB",
+    items:[
+      {id:"t1", text:"Dát si ChatGPT / Claude na hlavní obrazovku telefonu a do lišty prohlížeče", hint:"Čím blíž to máte, tím víc to budete používat."},
+      {id:"t2", text:"Nastavit Custom Instructions v ChatGPT", hint:"Kdo jste, jak komunikujete, jaký tón, podpis \u2013 jednou nastavíte, pak už to AI ví."},
+      {id:"t3", text:"Vytvořit si vlastní GPT pro inzerci Mireas", hint:"Nahrajte pravidla stylu (struktura, jazyk, co nepoužívat) a dostávejte konzistentní inzeráty bez opakování promptu."},
+    ]
+  },
+  {
+    id:"week2", title:"Týden 2", subtitle:"Inzerce & komunikace", emoji:"\u270D\uFE0F", color:"#059669",
+    items:[
+      {id:"t4", text:"Napsat první inzerát s AI", hint:"Reálná nemovitost z portfolia. Prompt: role, parametry, cílovka, tón, délka, důrazy."},
+      {id:"t5", text:"Zkusit 3 varianty stejného inzerátu pro různé cílovky", hint:"Změňte jen cílovku (rodina / investor / mladý pár) a sledujte, jak se mění jazyk."},
+      {id:"t6", text:"Napsat diplomatický e-mail s AI", hint:"Klient tlačí na slevu, nereaguje, píše nepříjemně, potřeba navrhnout snížení ceny."},
+      {id:"t7", text:"Napsat odpověď na dotaz z portálu a změřit čas", hint:"Kolik sekund to trvalo vs. obvyklých 5 minut?"},
+    ]
+  },
+  {
+    id:"week3", title:"Týden 3", subtitle:"Marketing & obsah", emoji:"\uD83D\uDCF1", color:"#D97706",
+    items:[
+      {id:"t8", text:"Vygenerovat témata pro budování autority", hint:"Prompt: Napiš 10 témat, která budují důvěru makléře. Pak varianty: lokální, akvizice, sítě."},
+      {id:"t9", text:"Vyzkoušet virtuální homestaging", hint:"Nahrát fotku prázdného bytu, nechat AI navrhnout vizualizaci s nábytkem."},
+    ]
+  },
+  {
+    id:"week4", title:"Týden 4", subtitle:"Analýza & administrativa", emoji:"\uD83D\uDCCA", color:"#7C3AED",
+    items:[
+      {id:"t10", text:"Připravit briefing o lokalitě", hint:"Shrnutí trhu, cenový vývoj, srovnání s okolím. Pak ověřit na Sreality / cenových mapách."},
+      {id:"t11", text:"Připravit argumenty pro schůzku s klientem", hint:"Např. proč byt nemusí dosáhnout ceny novostavby, nebo naopak proč je cena reálná."},
+      {id:"t12", text:"Nahrát a přepsat zápis z jednání", hint:"Nahrát schůzku na telefon, přepsat přes Whisper/ChatGPT, nechat udělat strukturovaný zápis."},
+      {id:"t13", text:"Sumarizovat dlouhý dokument", hint:"Znalecký posudek nebo smlouva \u2013 klíčové body. Vždy ověřit s právníkem."},
+    ]
+  },
+  {
+    id:"habits", title:"Návyky", subtitle:"Průběžně", emoji:"\uD83D\uDD04", color:"#DB2777",
+    items:[
+      {id:"t14", text:"Používat promptovací techniky: přemýšlej, krok za krokem, vezmi v úvahu X a Y", hint:"Zpomalí AI, zvýší kvalitu odpovědí. Hlavně u složitějších úkolů."},
+      {id:"t15", text:"Přepínat tón a roli v promptech", hint:"Buď stručný, vysvětli jako laikovi, chovej se jako kritik \u2013 mění optiku, ne fakta."},
+      {id:"t16", text:"Řídit zdroje informací", hint:"Vyhledej na internetu vs. nepoužívej internet vs. ověř si to vs. pokud si nejsi jistý, řekni to."},
+      {id:"t17", text:"Pravidlo 80/20: nikdy neposílat AI výstup bez přečtení", hint:"AI dá 80 % draftu, 20 % je vaše zkušenost. Klient nepozná AI \u2013 pozná jen rychlost a kvalitu."},
+    ]
+  }
+];
+
+const TOTAL = WEEKS.reduce(function(s,w){ return s + w.items.length; }, 0);
+const LS_KEY = "mireas-ai-checklist";
+
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY)) || {}; } catch(e) { return {}; }
+}
+function saveState(s) {
+  try { localStorage.setItem(LS_KEY, JSON.stringify(s)); } catch(e) {}
+}
+
+function CheckIcon() {
+  return e("svg", {width:12, height:12, viewBox:"0 0 12 12", fill:"none"},
+    e("path", {d:"M2.5 6L5 8.5L9.5 3.5", stroke:"#fff", strokeWidth:"2.2", strokeLinecap:"round", strokeLinejoin:"round"})
+  );
+}
+
+function App() {
+  var ref = useState(loadState);
+  var checked = ref[0], setChecked = ref[1];
+  var ref2 = useState(null);
+  var openHint = ref2[0], setOpenHint = ref2[1];
+  var ref3 = useState(null);
+  var popId = ref3[0], setPopId = ref3[1];
+
+  var done = Object.values(checked).filter(Boolean).length;
+  var pct = Math.round((done / TOTAL) * 100);
+
+  function toggle(id) {
+    setChecked(function(prev) {
+      var next = Object.assign({}, prev);
+      next[id] = !next[id];
+      if (next[id]) {
+        setPopId(id);
+        setTimeout(function(){ setPopId(null); }, 500);
+      }
+      saveState(next);
+      return next;
+    });
+  }
+
+  function reset() {
+    if (confirm("Opravdu resetovat vše?")) {
+      setChecked({});
+      setOpenHint(null);
+      saveState({});
+    }
+  }
+
+  function weekDone(week) {
+    return week.items.filter(function(i){ return !!checked[i.id]; }).length;
+  }
+
+  return e("div", null,
+    // Header
+    e("header", {className:"header"},
+      e("div", {className:"header-brand"}, "Mireas"),
+      e("h1", null, "AI Implementační checklist"),
+      e("p", null, "17 kroků za 4 týdny \u2014 od nastavení po návyky")
+    ),
+
+    // Progress
+    e("div", {className:"progress-wrap"},
+      e("div", {className:"progress-top"},
+        e("span", {className:"progress-label"}, done + " z " + TOTAL + " splněno"),
+        e("span", {className:"progress-pct" + (pct===100?" done":"")}, pct + "%")
+      ),
+      e("div", {className:"progress-bar"},
+        e("div", {className:"progress-fill" + (pct===100?" done":""), style:{width: pct+"%"}})
+      ),
+      pct === 100 ? e("div", {className:"celebrate"}, "\uD83C\uDF89 Hotovo \u2014 jste AI makléř!") : null
+    ),
+
+    // Weeks
+    e("div", {className:"container"},
+      WEEKS.map(function(week) {
+        var wd = weekDone(week);
+        var total = week.items.length;
+        var allDone = wd === total;
+
+        return e("section", {key: week.id, className:"week"},
+          e("div", {className:"week-header"},
+            e("span", {className:"week-emoji"}, week.emoji),
+            e("div", {style:{flex:1}},
+              e("div", {style:{display:"flex", alignItems:"baseline", gap:8}},
+                e("span", {className:"week-title", style:{color: allDone ? "#059669" : week.color}}, week.title),
+                e("span", {className:"week-subtitle"}, week.subtitle)
+              ),
+              e("div", {className:"week-count"}, wd + "/" + total + (allDone ? " \u2713" : ""))
+            )
+          ),
+
+          e("div", {className:"week-card"},
+            week.items.map(function(item, idx) {
+              var isDone = !!checked[item.id];
+              var isOpen = openHint === item.id;
+              var popping = popId === item.id;
+
+              return e("div", {key: item.id},
+                idx > 0 ? e("div", {className:"divider"}) : null,
+                e("div", {
+                  className:"item",
+                  style:{"--week-color": week.color},
+                  onClick: function(){ toggle(item.id); }
+                },
+                  e("div", {
+                    className: "checkbox" + (isDone ? " checked" : "") + (popping ? " pop" : ""),
+                    style: {"--week-color": week.color}
+                  }, e(CheckIcon)),
+
+                  e("div", {style:{flex:1, minWidth:0}},
+                    e("div", {className: "item-text" + (isDone ? " done" : "")}, item.text),
+                    e("button", {
+                      className: "tip-btn",
+                      style: {"--week-color": week.color, color: week.color},
+                      onClick: function(ev) {
+                        ev.stopPropagation();
+                        setOpenHint(isOpen ? null : item.id);
+                      }
+                    }, isOpen ? "skrýt tip \u25B2" : "\uD83D\uDCA1 tip"),
+                    isOpen ? e("div", {
+                      className: "hint",
+                      style: {
+                        background: week.color + "08",
+                        borderLeft: "3px solid " + week.color + "40"
+                      }
+                    }, item.hint) : null
+                  )
+                )
+              );
+            })
+          )
+        );
+      })
+    ),
+
+    // Reset
+    e("div", {className:"reset-wrap"},
+      e("button", {className:"reset-btn", onClick: reset}, "Resetovat vše")
+    )
+  );
+}
+
+ReactDOM.createRoot(document.getElementById("root")).render(e(App));
+</script>
+</body>
+</html>
